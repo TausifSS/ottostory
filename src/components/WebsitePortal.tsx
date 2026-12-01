@@ -12,7 +12,7 @@ import {
   ExternalLink,
   Share2,
 } from "lucide-react";
-import { STORY_CARDS, WebsiteId } from "@/data/storyData";
+import { BASE_PATH, STORY_CARDS, WebsiteId } from "@/data/storyData";
 import { AboutWorld } from "./worlds/AboutWorld";
 import { ExpertiseWorld } from "./worlds/ExpertiseWorld";
 import { WorksWorld } from "./worlds/WorksWorld";
@@ -136,7 +136,7 @@ export function WebsitePortal({
 
   const handleCopyShareLink = () => {
     if (!activeWebsite || typeof window === "undefined") return;
-    const url = `${window.location.origin}${ROUTE_MAP[activeWebsite]}`;
+    const url = `${window.location.origin}${BASE_PATH}${ROUTE_MAP[activeWebsite]}/`;
     navigator.clipboard?.writeText(url);
     setCopiedShare(true);
     setTimeout(() => setCopiedShare(false), 1800);

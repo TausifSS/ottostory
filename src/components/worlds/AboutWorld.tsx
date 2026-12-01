@@ -3,7 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Cpu, Layers3, Sparkles, Zap } from "lucide-react";
-import { BRAND } from "@/data/storyData";
+import { BRAND, assetPath } from "@/data/storyData";
 import { TiltWrapper } from "../TiltWrapper";
 
 interface StandaloneWorldProps {
@@ -106,7 +106,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-stone-200">
                   <img
-                    src="/assets/card.jpeg"
+                    src={assetPath("/assets/card.jpeg")}
                     alt="OTTO LBS Card"
                     className="w-full h-56 object-cover transition-transform duration-700 hover:scale-105"
                   />

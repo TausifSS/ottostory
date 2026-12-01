@@ -1,5 +1,8 @@
 export type WebsiteId = "about" | "expertise" | "works" | "contact";
 
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const assetPath = (p: string) => `${BASE_PATH}${p}`;
+
 export interface StoryCardMeta {
   id: WebsiteId;
   index: string;
