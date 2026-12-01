@@ -1,0 +1,261 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, CornerDownLeft } from "lucide-react";
+import { STORY_CARDS, WebsiteId } from "@/data/storyData";
+import { AboutWorld } from "./worlds/AboutWorld";
+import { ExpertiseWorld } from "./worlds/ExpertiseWorld";
+import { WorksWorld } from "./worlds/WorksWorld";
+import { ConnectWorld } from "./worlds/ConnectWorld";
+
+export interface PortalOriginRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+interface WebsitePortalProps {
+  activeWebsite: WebsiteId | null;
+  originRect: PortalOriginRect | null;
+  guidedMode: boolean;
+  onClose: () => void;
+  onGuidedReachEnd: () => void;
+  onSwitchWebsite: (id: WebsiteId) => void;
+}
+
+const THEME_BAR_STYLES: Record<WebsiteId, string> = {
+  about: "bg-[#F5F1E8]/95 text-[#1C1917] border-[#1C1917]/15",
+  expertise: "bg-[#071426]/95 text-sky-50 border-sky-400/20",
+  works: "bg-[#111113]/95 text-zinc-100 border-white/15",
+  contact: "bg-[#ECFDF5]/95 text-[#064E3B] border-emerald-900/15",
+};
+
+const PROGRESS_BAR_COLORS: Record<WebsiteId, string> = {
+  about: "bg-[#B45309]",
+  expertise: "bg-sky-400",
+  works: "bg-amber-400",
+  contact: "bg-emerald-700",
+};
+
+const NEXT_MAP: Record<WebsiteId, WebsiteId> = {
+  about: "expertise",
+  expertise: "works",
+  works: "contact",
+  contact: "about",
+};
+
+export function WebsitePortal({
+  activeWebsite,
+  originRect,
+  guidedMode,
+  onClose,
+  onGuidedReachEnd,
+  onSwitchWebsite,
+}: WebsitePortalProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [innerScrollY, setInnerScrollY] = useState(0);
+  const [innerProgress, setInnerProgress] = useState(0);
+  const [returningToast, setReturningToast] = useState(false);
+
+  const hasTriggeredEndRef = useRef(false);
+  const openedAtRef = useRef(0);
+
+  // Lock background main-page scroll while a full-screen website is open
+  useEffect(() => {
+    if (!activeWebsite) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    setInnerScrollY(0);
+    setInnerProgress(0);
+    setReturningToast(false);
+    hasTriggeredEndRef.current = false;
+    openedAtRef.current = Date.now();
+
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeWebsite, onClose]);
+
+  const handleInnerScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const top = el.scrollTop;
+    const max = el.scrollHeight - el.clientHeight;
+    const prog = max > 0 ? top / max : 0;
+    setInnerScrollY(top);
+    setInnerProgress(prog);
+
+    // Guided Scroll Mode: when user scrolls to the bottom of this opened website, auto-return to Main!
+    if (
+      guidedMode &&
+      !hasTriggeredEndRef.current &&
+      Date.now() - openedAtRef.current > 700 &&
+      top > 60 &&
+      max > 40 &&
+      top + el.clientHeight >= el.scrollHeight - 10
+    ) {
+      hasTriggeredEndRef.current = true;
+      setReturningToast(true);
+      setTimeout(() => {
+        onGuidedReachEnd();
+      }, 360);
+    }
+  };
+
+  // Compute exact card-to-fullscreen clip-path inset for true morph zoom
+  const morphClip = useMemo(() => {
+    if (!originRect || typeof window === "undefined") {
+      return null;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const top = Math.max(0, originRect.top);
+    const left = Math.max(0, originRect.left);
+    const right = Math.max(0, vw - (originRect.left + originRect.width));
+    const bottom = Math.max(0, vh - (originRect.top + originRect.height));
+    return `inset(${top}px ${right}px ${bottom}px ${left}px round 24px)`;
+  }, [originRect]);
+
+  const currentMeta = activeWebsite
+    ? STORY_CARDS.find((c) => c.id === activeWebsite)
+    : null;
+  const nextId = activeWebsite ? NEXT_MAP[activeWebsite] : "expertise";
+  const nextMeta = STORY_CARDS.find((c) => c.id === nextId);
+
+  return (
+    <AnimatePresence>
+      {activeWebsite && currentMeta && (
+        <motion.div
+          key="website-portal-overlay"
+          ref={scrollContainerRef}
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
+          onScroll={handleInnerScroll}
+          initial={
+            morphClip
+              ? { clipPath: morphClip, opacity: 0.75 }
+              : { opacity: 0, scale: 0.95, y: 24 }
+          }
+          animate={
+            morphClip
+              ? { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          exit={
+            morphClip
+              ? { clipPath: morphClip, opacity: 0 }
+              : { opacity: 0, scale: 0.97, y: 16 }
+          }
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 h-dvh w-screen overflow-y-auto overflow-x-hidden overscroll-contain"
+        >
+          {/* Top Sticky Bar inside the Opened Website with Prominent BACK button */}
+          <div
+            className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-colors ${THEME_BAR_STYLES[activeWebsite]}`}
+          >
+            {/* Inner Scroll Progress Bar */}
+            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-current/10">
+              <div
+                className={`h-full transition-[width] duration-75 ${PROGRESS_BAR_COLORS[activeWebsite]}`}
+                style={{ width: `${Math.min(100, Math.max(0, innerProgress * 100))}%` }}
+              />
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full border border-current/25 hover:border-current text-xs font-semibold transition-all shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+                <span className="hidden sm:inline">to Main</span>
+              </button>
+
+              <div className="text-center min-w-0">
+                <div className="font-mono-code text-[10px] uppercase tracking-widest opacity-65 truncate">
+                  {guidedMode ? "Guided Scroll • Scroll to end to continue" : currentMeta.themeLabel}
+                </div>
+                <div className="font-display font-bold text-sm sm:text-base truncate">
+                  OTTO LBS — {currentMeta.title}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onSwitchWebsite(nextId)}
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-current/10 hover:bg-current/20 text-xs font-semibold transition-all shrink-0"
+              >
+                <span className="hidden sm:inline">Next:</span>
+                <span>{nextMeta?.title}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Standalone Website Body */}
+          {activeWebsite === "about" && (
+            <AboutWorld
+              scrollY={innerScrollY}
+              onBack={onClose}
+              onNext={() => onSwitchWebsite("expertise")}
+            />
+          )}
+          {activeWebsite === "expertise" && (
+            <ExpertiseWorld
+              scrollY={innerScrollY}
+              onBack={onClose}
+              onNext={() => onSwitchWebsite("works")}
+            />
+          )}
+          {activeWebsite === "works" && (
+            <WorksWorld
+              scrollY={innerScrollY}
+              onBack={onClose}
+              onNext={() => onSwitchWebsite("contact")}
+            />
+          )}
+          {activeWebsite === "contact" && (
+            <ConnectWorld scrollY={innerScrollY} onBack={onClose} />
+          )}
+
+          {/* Bottom Guided Mode Scroll Strip */}
+          {guidedMode && (
+            <div className="bg-[#0A0A0A] text-white py-5 px-4 text-center border-t border-white/15">
+              <div className="inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-widest">
+                {returningToast ? (
+                  <>
+                    <CornerDownLeft className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>End Reached — Returning to Main Story...</span>
+                  </>
+                ) : (
+                  <>
+                    <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+                    <span>End of {currentMeta.title} — Returning to Main Page</span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
