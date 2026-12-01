@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -26,6 +27,13 @@ const INQUIRY_SCOPES = [
   "Business Software",
   "Growth Solutions",
 ];
+
+const ROUTE_MAP: Record<WebsiteId, string> = {
+  about: "/about",
+  expertise: "/expertise",
+  works: "/works",
+  contact: "/connect",
+};
 
 export function MainContactFooter({ onOpenWebsite }: MainContactFooterProps) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -71,10 +79,10 @@ export function MainContactFooter({ onOpenWebsite }: MainContactFooterProps) {
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left: Headline + Direct Copy Channels */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55 }}
             className="lg:col-span-5 space-y-6"
           >
             <div className="space-y-4">
@@ -145,10 +153,10 @@ export function MainContactFooter({ onOpenWebsite }: MainContactFooterProps) {
 
           {/* Right: Quick Direct Inquiry Form */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
             className="lg:col-span-7 rounded-3xl border border-neutral-200 bg-[#FAFAFA] p-6 sm:p-9"
           >
             <div className="flex items-center justify-between mb-6">
@@ -271,18 +279,17 @@ export function MainContactFooter({ onOpenWebsite }: MainContactFooterProps) {
 
             <div className="md:col-span-4 space-y-2.5">
               <div className="text-xs font-mono-code uppercase tracking-widest text-neutral-400">
-                Standalone Worlds
+                Shareable Pages
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {STORY_CARDS.map((c) => (
-                  <button
+                  <Link
                     key={c.id}
-                    type="button"
-                    onClick={() => onOpenWebsite(c.id)}
-                    className="text-left text-sm text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                    href={ROUTE_MAP[c.id]}
+                    className="text-left text-sm text-neutral-300 hover:text-white transition-colors"
                   >
                     {c.index}. {c.title}
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>

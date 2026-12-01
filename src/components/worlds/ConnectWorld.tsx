@@ -44,7 +44,7 @@ export function ConnectWorld({ scrollY, onBack }: StandaloneWorldProps) {
             className="lg:col-span-6 space-y-6"
           >
             <motion.span
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-900/10 border border-emerald-900/20 font-mono-code text-[11px] uppercase tracking-widest text-emerald-800"
             >
@@ -53,7 +53,7 @@ export function ConnectWorld({ scrollY, onBack }: StandaloneWorldProps) {
             </motion.span>
 
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08 }}
               className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.04]"
@@ -121,7 +121,7 @@ export function ConnectWorld({ scrollY, onBack }: StandaloneWorldProps) {
 
           {/* Right: Interactive Launchpad Card with LayoutId Pill Spring */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.14 }}
             style={{ transform: `translate3d(0, ${-shift * 0.25}px, 0)` }}
@@ -227,7 +227,7 @@ export function ConnectWorld({ scrollY, onBack }: StandaloneWorldProps) {
             ].map((item, idx) => (
               <motion.div
                 key={item.tag}
-                initial={{ opacity: 0, y: 22 }}
+                initial={{ y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -315,8 +316,8 @@ export function CardsShowcaseSection({
             return (
               <motion.div
                 key={card.id}
-                initial={{ opacity: 0, y: 36 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 24 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: index * 0.08 }}
               >
@@ -402,9 +403,18 @@ export function CardsShowcaseSection({
 
                       <div className="mt-6 pt-4 border-t border-neutral-100 flex items-center justify-between text-xs font-semibold text-[#0A0A0A]">
                         <span>{card.ctaLabel}</span>
-                        <span className="font-mono-code text-neutral-400 group-hover:text-[#0A0A0A] transition-colors">
-                          ENTER →
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <Link
+                            href={card.id === "contact" ? "/connect" : `/${card.id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-mono-code text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-[#0A0A0A] hover:text-white text-neutral-700 transition-colors"
+                          >
+                            /{card.id === "contact" ? "connect" : card.id} ↗
+                          </Link>
+                          <span className="font-mono-code text-neutral-400 group-hover:text-[#0A0A0A] transition-colors">
+                            ENTER →
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </TiltWrapper>

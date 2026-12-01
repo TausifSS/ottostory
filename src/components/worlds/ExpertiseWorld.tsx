@@ -86,7 +86,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
         >
           <div>
             <motion.span
-              initial={{ opacity: 0, x: -16 }}
+              initial={{ x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.45 }}
               className="inline-block px-3 py-1 rounded-md bg-sky-400/10 border border-sky-400/30 font-mono-code text-[11px] uppercase tracking-widest text-sky-300"
@@ -94,7 +94,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
               Website 02 • Cobalt Blueprint Engineering
             </motion.span>
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08 }}
               className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-tight text-white"
@@ -121,7 +121,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
               return (
                 <motion.button
                   key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.4, delay: idx * 0.06 }}
                   whileHover={{ x: 4 }}
@@ -169,7 +169,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
             <AnimatePresence mode="wait">
               <motion.div
                 key={selected.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
@@ -209,7 +209,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
 
         {/* Section 2: Interactive Automation Pipeline + Live ROI Calculator */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55 }}
@@ -257,7 +257,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeNode.id}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2 }}
@@ -369,7 +369,7 @@ export function ExpertiseWorld({ scrollY, onBack, onNext }: StandaloneWorldProps
             ].map((std, idx) => (
               <motion.div
                 key={std.code}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}

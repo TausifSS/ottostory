@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ottostory.vercel.app"),
   title: "OTTO LBS — Automate. Innovate. Elevate.",
   description:
     "OTTO LBS interactive portfolio & storytelling studio. Websites, WhatsApp Automation, AI Automation, Business Software & Growth Solutions.",
   openGraph: {
     title: "OTTO LBS — Automate. Innovate. Elevate.",
     description:
-      "Building Smart Solutions for Modern Businesses. Explore our interactive scrolling worlds: About, Expertise, Our Works, and Launchpad.",
+      "Building Smart Solutions for Modern Businesses. Explore our interactive scrolling worlds: About, Expertise, Our Works, and Connect.",
     type: "website",
     images: [
       {

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { OttoLogo } from "./OttoLogo";
 
@@ -29,25 +30,30 @@ export function Navbar({ onScrollToSection, scrollProgress }: NavbarProps) {
           <OttoLogo />
         </button>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-neutral-600">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-600">
           <button
             type="button"
             onClick={() => onScrollToSection("hero")}
-            className="hover:text-[#0A0A0A] transition-colors cursor-pointer"
+            className="hover:text-[#0A0A0A] transition-colors"
           >
             Home
           </button>
-          <button
-            type="button"
-            onClick={() => onScrollToSection("cards-showcase")}
-            className="hover:text-[#0A0A0A] transition-colors cursor-pointer"
-          >
-            Explore Worlds
-          </button>
+          <Link href="/about" className="hover:text-[#0A0A0A] transition-colors">
+            About
+          </Link>
+          <Link href="/expertise" className="hover:text-[#0A0A0A] transition-colors">
+            Expertise
+          </Link>
+          <Link href="/works" className="hover:text-[#0A0A0A] transition-colors">
+            Works
+          </Link>
+          <Link href="/connect" className="hover:text-[#0A0A0A] transition-colors">
+            Connect
+          </Link>
           <button
             type="button"
             onClick={() => onScrollToSection("main-contact")}
-            className="hover:text-[#0A0A0A] transition-colors cursor-pointer"
+            className="hover:text-[#0A0A0A] transition-colors"
           >
             Contact
           </button>

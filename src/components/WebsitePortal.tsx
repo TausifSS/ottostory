@@ -1,8 +1,17 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, CornerDownLeft } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CornerDownLeft,
+  ExternalLink,
+  Share2,
+} from "lucide-react";
 import { STORY_CARDS, WebsiteId } from "@/data/storyData";
 import { AboutWorld } from "./worlds/AboutWorld";
 import { ExpertiseWorld } from "./worlds/ExpertiseWorld";
@@ -46,9 +55,15 @@ const NEXT_MAP: Record<WebsiteId, WebsiteId> = {
   contact: "about",
 };
 
+const ROUTE_MAP: Record<WebsiteId, string> = {
+  about: "/about",
+  expertise: "/expertise",
+  works: "/works",
+  contact: "/connect",
+};
+
 export function WebsitePortal({
   activeWebsite,
-  originRect,
   guidedMode,
   onClose,
   onGuidedReachEnd,
@@ -58,6 +73,7 @@ export function WebsitePortal({
   const [innerScrollY, setInnerScrollY] = useState(0);
   const [innerProgress, setInnerProgress] = useState(0);
   const [returningToast, setReturningToast] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const hasTriggeredEndRef = useRef(false);
   const openedAtRef = useRef(0);
@@ -73,6 +89,7 @@ export function WebsitePortal({
     setInnerScrollY(0);
     setInnerProgress(0);
     setReturningToast(false);
+    setCopiedShare(false);
     hasTriggeredEndRef.current = false;
     openedAtRef.current = Date.now();
 
@@ -101,7 +118,6 @@ export function WebsitePortal({
     setInnerScrollY(top);
     setInnerProgress(prog);
 
-    // Guided Scroll Mode: when user scrolls to the bottom of this opened website, auto-return to Main!
     if (
       guidedMode &&
       !hasTriggeredEndRef.current &&
@@ -118,19 +134,13 @@ export function WebsitePortal({
     }
   };
 
-  // Compute exact card-to-fullscreen clip-path inset for true morph zoom
-  const morphClip = useMemo(() => {
-    if (!originRect || typeof window === "undefined") {
-      return null;
-    }
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const top = Math.max(0, originRect.top);
-    const left = Math.max(0, originRect.left);
-    const right = Math.max(0, vw - (originRect.left + originRect.width));
-    const bottom = Math.max(0, vh - (originRect.top + originRect.height));
-    return `inset(${top}px ${right}px ${bottom}px ${left}px round 24px)`;
-  }, [originRect]);
+  const handleCopyShareLink = () => {
+    if (!activeWebsite || typeof window === "undefined") return;
+    const url = `${window.location.origin}${ROUTE_MAP[activeWebsite]}`;
+    navigator.clipboard?.writeText(url);
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 1800);
+  };
 
   const currentMeta = activeWebsite
     ? STORY_CARDS.find((c) => c.id === activeWebsite)
@@ -148,25 +158,13 @@ export function WebsitePortal({
           data-lenis-prevent-wheel
           data-lenis-prevent-touch
           onScroll={handleInnerScroll}
-          initial={
-            morphClip
-              ? { clipPath: morphClip, opacity: 0.75 }
-              : { opacity: 0, scale: 0.95, y: 24 }
-          }
-          animate={
-            morphClip
-              ? { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }
-              : { opacity: 1, scale: 1, y: 0 }
-          }
-          exit={
-            morphClip
-              ? { clipPath: morphClip, opacity: 0 }
-              : { opacity: 0, scale: 0.97, y: 16 }
-          }
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 h-dvh w-screen overflow-y-auto overflow-x-hidden overscroll-contain"
+          initial={{ opacity: 0.92, scale: 0.96, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.97, y: 16 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 h-dvh w-screen overflow-y-auto overflow-x-hidden overscroll-contain bg-white"
         >
-          {/* Top Sticky Bar inside the Opened Website with Prominent BACK button */}
+          {/* Top Sticky Bar inside the Opened Website with Back + Share Link + Next */}
           <div
             className={`sticky top-0 z-30 backdrop-blur-xl border-b transition-colors ${THEME_BAR_STYLES[activeWebsite]}`}
           >
@@ -178,7 +176,7 @@ export function WebsitePortal({
               />
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={onClose}
@@ -198,15 +196,37 @@ export function WebsitePortal({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onSwitchWebsite(nextId)}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-current/10 hover:bg-current/20 text-xs font-semibold transition-all shrink-0"
-              >
-                <span className="hidden sm:inline">Next:</span>
-                <span>{nextMeta?.title}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  title="Copy shareable URL for this page"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-current/20 hover:border-current text-xs font-semibold transition-all"
+                >
+                  {copiedShare ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                  <span className="hidden md:inline">
+                    {copiedShare ? "Link Copied" : "Share"}
+                  </span>
+                </button>
+
+                <Link
+                  href={ROUTE_MAP[activeWebsite]}
+                  title="Open standalone page URL"
+                  className="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-full border border-current/20 hover:border-current text-xs font-semibold transition-all"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => onSwitchWebsite(nextId)}
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-current/10 hover:bg-current/20 text-xs font-semibold transition-all"
+                >
+                  <span className="hidden sm:inline">Next:</span>
+                  <span>{nextMeta?.title}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 

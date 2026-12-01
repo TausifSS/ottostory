@@ -31,7 +31,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
         <div className="flex flex-wrap items-end justify-between gap-6 pb-10 border-b border-white/10">
           <div>
             <motion.span
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 font-mono-code text-[11px] uppercase tracking-widest text-amber-300"
             >
@@ -39,7 +39,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
               <span>Website 03 • Obsidian Studio Gallery</span>
             </motion.span>
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08 }}
               className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-tight text-white"
@@ -80,7 +80,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active.id}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.3 }}
@@ -153,7 +153,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
                   </div>
                   <motion.div
                     key={pulseStep}
-                    initial={{ opacity: 0, x: -8 }}
+                    initial={{ x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     className="p-4 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3 text-xs text-zinc-200"
                   >
@@ -171,7 +171,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
                 <div className="space-y-3">
                   <motion.div
                     key={botReply}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/25 flex items-start gap-3 text-xs text-emerald-100"
                   >
@@ -226,7 +226,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
                   </div>
                   <motion.div
                     key={opsRange}
-                    initial={{ opacity: 0, scale: 0.98 }}
+                    initial={{ scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     className="grid grid-cols-3 gap-3 text-center"
                   >
@@ -272,7 +272,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
                   </div>
                   <motion.div
                     key={kinetixPreset}
-                    initial={{ opacity: 0, x: 10 }}
+                    initial={{ x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
                     className="p-4 rounded-xl bg-black/40 border border-white/10 flex items-center justify-between text-xs text-zinc-300"
                   >
@@ -336,7 +336,7 @@ export function WorksWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
             {WORK_PROJECTS.map((proj, idx) => (
               <motion.div
                 key={proj.id}
-                initial={{ opacity: 0, y: 22 }}
+                initial={{ y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}

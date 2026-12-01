@@ -36,7 +36,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
             className="lg:col-span-7 space-y-6"
           >
             <motion.span
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
               className="inline-block px-3 py-1 rounded-full bg-[#B45309]/10 border border-[#B45309]/30 text-[11px] font-mono-code uppercase tracking-widest text-[#92400E]"
@@ -46,7 +46,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
 
             <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight leading-[1.03] text-[#1C1917]">
               <motion.span
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.08 }}
                 className="block"
@@ -56,7 +56,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
             </h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.16 }}
               className="text-base sm:text-lg text-[#57534E] leading-relaxed max-w-2xl"
@@ -75,7 +75,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
               ].map((s, idx) => (
                 <motion.div
                   key={s.lbl}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.22 + idx * 0.07 }}
                   whileHover={{ y: -4 }}
@@ -92,7 +92,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
 
           {/* Floating Parallax Identity Card with 3D Tilt */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
+            initial={{ scale: 0.94, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.15 }}
             style={{ transform: `translate3d(0, ${cardOffset}px, 0)` }}
@@ -136,7 +136,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
       {/* Scroll Parallax Section 2: Three Pillars */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 py-20 border-b border-[#1C1917]/15">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.5 }}
@@ -173,7 +173,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
           ].map((item, idx) => (
             <motion.div
               key={item.num}
-              initial={{ opacity: 0, y: 26 }}
+              initial={{ y: 26 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
@@ -237,7 +237,7 @@ export function AboutWorld({ scrollY, onBack, onNext }: StandaloneWorldProps) {
             ].map((phase, idx) => (
               <motion.div
                 key={phase.step}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.08 }}
