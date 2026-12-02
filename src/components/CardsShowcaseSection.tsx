@@ -50,8 +50,10 @@ export function CardsShowcaseSection({
   });
 
   const [sectionParallax, setSectionParallax] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const [pressedCard, setPressedCard] = useState<WebsiteId | null>(null);
   const isAnimatingRef = useRef(false);
+  const liveTrackRafRef = useRef<number>(0);
 
   const [cursor, setCursor] = useState<{
     x: number;
@@ -67,13 +69,30 @@ export function CardsShowcaseSection({
     label: "",
   });
 
-  // Smooth animated cursor sequence: glide onto card -> click ripple -> morph-expand into standalone website!
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(liveTrackRafRef.current);
+    };
+  }, []);
+
+  // Helper to get exact visual center of a card clamped inside current viewport
+  const getLiveCardCenter = (el: HTMLDivElement) => {
+    const rect = el.getBoundingClientRect();
+    const x = Math.max(24, Math.min(window.innerWidth - 90, rect.left + rect.width * 0.5));
+    const y = Math.max(76, Math.min(window.innerHeight - 40, rect.top + rect.height * 0.48));
+    return { x, y, rect };
+  };
+
+  // Live-tracking cursor sequence: always locks onto card's real-time position even during mobile scroll inertia!
   const runCursorClickAndOpen = useCallback(
-    (
-      card: StoryCardMeta,
-      isGuidedTrigger: boolean,
-      startFromOffset?: { dx: number; dy: number }
-    ) => {
+    (card: StoryCardMeta, isGuidedTrigger: boolean) => {
       if (isAnimatingRef.current) return;
       const el = cardRefs.current[card.id];
       if (!el) {
@@ -84,70 +103,80 @@ export function CardsShowcaseSection({
       isAnimatingRef.current = true;
       onAutoCursorActiveChange?.(true);
 
-      const rect = el.getBoundingClientRect();
-      const targetX = rect.left + rect.width * 0.55;
-      const targetY = rect.top + rect.height * 0.52;
+      const initial = getLiveCardCenter(el);
+      const mobile = window.innerWidth < 768;
+      const offsetX = mobile ? -55 : -105;
+      const offsetY = mobile ? 45 : 75;
 
-      const startX = startFromOffset ? targetX + startFromOffset.dx : targetX - 130;
-      const startY = startFromOffset ? targetY + startFromOffset.dy : targetY + 95;
-
-      // 1. Place cursor near card and glide in
+      // 1. Place cursor near card
       setCursor({
-        x: startX,
-        y: startY,
+        x: Math.max(16, initial.x + offsetX),
+        y: Math.min(window.innerHeight - 36, initial.y + offsetY),
         visible: true,
         clicking: false,
         label: `Opening ${card.title}...`,
       });
 
-      requestAnimationFrame(() => {
-        setTimeout(() => {
+      // 2. Continuously track the card's live viewport position so cursor NEVER drifts below the card!
+      const startTime = performance.now();
+      let clicked = false;
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const live = getLiveCardCenter(el);
+
+        if (elapsed < 260) {
+          if (elapsed > 35) {
+            setCursor({
+              x: live.x,
+              y: live.y,
+              visible: true,
+              clicking: false,
+              label: `Click → ${card.title}`,
+            });
+          }
+          liveTrackRafRef.current = requestAnimationFrame(tick);
+        } else if (elapsed < 510) {
+          if (!clicked) {
+            clicked = true;
+            setPressedCard(card.id);
+          }
           setCursor({
-            x: targetX,
-            y: targetY,
+            x: live.x,
+            y: live.y,
             visible: true,
-            clicking: false,
+            clicking: true,
             label: `Click → ${card.title}`,
           });
-        }, 40);
-      });
+          liveTrackRafRef.current = requestAnimationFrame(tick);
+        } else {
+          setPressedCard(null);
+          setCursor((prev) => ({
+            ...prev,
+            visible: false,
+            clicking: false,
+          }));
+          isAnimatingRef.current = false;
+          onAutoCursorActiveChange?.(false);
+          onOpenWebsite(
+            card.id,
+            {
+              top: live.rect.top,
+              left: live.rect.left,
+              width: live.rect.width,
+              height: live.rect.height,
+            },
+            isGuidedTrigger
+          );
+        }
+      };
 
-      // 2. Click animation + card press
-      setTimeout(() => {
-        setPressedCard(card.id);
-        setCursor((prev) => ({
-          ...prev,
-          clicking: true,
-        }));
-      }, 480);
-
-      // 3. Morph-expand from the card's live bounding box into its dedicated full-screen website
-      setTimeout(() => {
-        const liveRect = el.getBoundingClientRect();
-        setPressedCard(null);
-        setCursor((prev) => ({
-          ...prev,
-          visible: false,
-          clicking: false,
-        }));
-        isAnimatingRef.current = false;
-        onAutoCursorActiveChange?.(false);
-        onOpenWebsite(
-          card.id,
-          {
-            top: liveRect.top,
-            left: liveRect.left,
-            width: liveRect.width,
-            height: liveRect.height,
-          },
-          isGuidedTrigger
-        );
-      }, 820);
+      liveTrackRafRef.current = requestAnimationFrame(tick);
     },
     [onAutoCursorActiveChange, onOpenWebsite]
   );
 
-  // Real-time GPU scroll parallax + 4-step Guided Scroll Sequence
+  // Real-time GPU scroll parallax + 4-step Guided Scroll Sequence (mobile & desktop tuned)
   useEffect(() => {
     let rafId = 0;
 
@@ -162,34 +191,49 @@ export function CardsShowcaseSection({
         const centerDist = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
         setSectionParallax(centerDist);
 
-        if (!guidedMode || isPortalOpen || isAnimatingRef.current || guidedStep >= STORY_CARDS.length) {
+        if (
+          !guidedMode ||
+          isPortalOpen ||
+          isAnimatingRef.current ||
+          guidedStep >= STORY_CARDS.length
+        ) {
           return;
         }
         if (Date.now() < cooldownUntil) return;
 
-        // Step 0 triggers when #cards-showcase scrolls into view;
-        // Steps 1..3 trigger after user returns from previous site and scrolls downward again (~65px+)
         const nextCard = STORY_CARDS[guidedStep];
         const cardEl = cardRefs.current[nextCard.id];
         if (!cardEl) return;
 
-        const shouldTriggerStep0 =
-          guidedStep === 0 && rect.top <= vh * 0.42 && rect.bottom >= vh * 0.55;
+        const cardRect = cardEl.getBoundingClientRect();
 
-        const scrolledDownAfterReturn = window.scrollY >= lastReturnScrollY + 65;
+        // Step 0 triggers right as Card 1 enters comfortable viewing zone on mobile & desktop
+        const shouldTriggerStep0 =
+          guidedStep === 0 && cardRect.top <= vh * 0.65 && cardRect.bottom >= vh * 0.2;
+
+        // Steps 1..3 trigger after user returns and scrolls down ~55px
+        const scrolledDownAfterReturn = window.scrollY >= lastReturnScrollY + 55;
         const shouldTriggerNextStep =
-          guidedStep > 0 && scrolledDownAfterReturn && rect.top <= vh * 0.65 && rect.bottom >= 140;
+          guidedStep > 0 && scrolledDownAfterReturn && rect.top <= vh * 0.7 && rect.bottom >= 140;
 
         if (shouldTriggerStep0 || shouldTriggerNextStep) {
-          // Ensure the target card is comfortably visible on screen before clicking
-          const cardRect = cardEl.getBoundingClientRect();
-          if (cardRect.top < 80 || cardRect.bottom > vh - 40) {
+          if (cardRect.top < 76 || cardRect.bottom > vh - 30) {
             cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            setTimeout(() => {
-              runCursorClickAndOpen(nextCard, true, { dx: -140, dy: 110 });
-            }, 340);
+            // Wait until card settles inside viewport before starting cursor animation
+            let attempts = 0;
+            const waitUntilSettled = () => {
+              attempts += 1;
+              const r = cardEl.getBoundingClientRect();
+              const inView = r.top >= 68 && r.bottom <= window.innerHeight - 20;
+              if (inView || attempts >= 16) {
+                runCursorClickAndOpen(nextCard, true);
+              } else {
+                setTimeout(waitUntilSettled, 45);
+              }
+            };
+            setTimeout(waitUntilSettled, 120);
           } else {
-            runCursorClickAndOpen(nextCard, true, { dx: -140, dy: 110 });
+            runCursorClickAndOpen(nextCard, true);
           }
         }
       });
@@ -216,12 +260,12 @@ export function CardsShowcaseSection({
     <section
       ref={sectionRef}
       id="cards-showcase"
-      className="relative py-24 sm:py-32 px-5 sm:px-8 bg-[#FAFAFA] border-b border-neutral-200 overflow-hidden"
+      className="relative py-20 sm:py-32 px-4 sm:px-8 bg-[#FAFAFA] border-b border-neutral-200 overflow-hidden"
     >
       {/* Background Parallax Watermark */}
       <div
-        style={{ transform: `translate3d(0, ${sectionParallax * 65}px, 0)` }}
-        className="pointer-events-none absolute -right-10 top-12 font-display font-black text-[120px] sm:text-[210px] leading-none tracking-tighter text-neutral-900/[0.03] select-none"
+        style={{ transform: `translate3d(0, ${sectionParallax * (isMobile ? 25 : 65)}px, 0)` }}
+        className="pointer-events-none absolute -right-10 top-12 font-display font-black text-[110px] sm:text-[210px] leading-none tracking-tighter text-neutral-900/[0.03] select-none"
       >
         WORLDS
       </div>
@@ -237,8 +281,8 @@ export function CardsShowcaseSection({
       <div className="relative z-10 max-w-7xl mx-auto">
         {/* Section Header with Parallax + Guided Story Status */}
         <div
-          style={{ transform: `translate3d(0, ${sectionParallax * -26}px, 0)` }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14"
+          style={{ transform: `translate3d(0, ${sectionParallax * (isMobile ? -8 : -26)}px, 0)` }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14"
         >
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono-code uppercase tracking-widest text-neutral-500 mb-3">
@@ -308,7 +352,9 @@ export function CardsShowcaseSection({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {STORY_CARDS.map((card, index) => {
             const isOdd = index % 2 === 1;
-            const parallaxY = sectionParallax * (isOdd ? 42 : -24);
+            const desktopAmplitude = isOdd ? 42 : -24;
+            const mobileAmplitude = isOdd ? 10 : -8;
+            const parallaxY = sectionParallax * (isMobile ? mobileAmplitude : desktopAmplitude);
             const isPressed = pressedCard === card.id;
             const isVisited = visitedIds.includes(card.id);
             const isUpNext = guidedMode && index === guidedStep;
@@ -322,7 +368,7 @@ export function CardsShowcaseSection({
                 transition={{ duration: 0.55, delay: index * 0.08 }}
               >
                 <div style={{ transform: `translate3d(0, ${parallaxY}px, 0)` }}>
-                  <TiltWrapper maxTilt={4}>
+                  <TiltWrapper maxTilt={isMobile ? 0 : 4}>
                     <div
                       ref={(el) => {
                         cardRefs.current[card.id] = el;
